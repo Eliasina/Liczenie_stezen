@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KalkulatorStężeńDetailing</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --card: #181b21;
+            --input-bg: #22262e;
+            --text: #f0f2f5;
+            --muted: #9aa0a6;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #2e3440;
+            --chem: #60a5fa;
+            --water: #34d399;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-align: center;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        /* Sekcja suwaka */
+        .ratio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .ratio-label {
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .ratio-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ratio-desc {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-align: right;
+            margin-top: 6px;
+            margin-bottom: 12px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--input-bg);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid var(--card);
+            box-shadow: 0 0 0 1px var(--accent);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid var(--card);
+            cursor: pointer;
+        }
+
+        /* Presety */
+        .presets {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .presets button {
+            flex: 1;
+            min-width: 56px;
+            padding: 8px 6px;
+            background: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .presets button:hover,
+        .presets button:active {
+            background: #2b313c;
+            border-color: var(--accent);
+        }
+
+        /* Pola liczbowe */
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .label-chem {
+            color: var(--chem);
+        }
+
+        .label-water {
+            color: var(--water);
+        }
+
+        .label-total {
+            color: var(--text);
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrap input[type="number"] {
+            width: 100%;
+            padding: 14px 48px 14px 14px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .input-wrap input[type="number"]:focus {
+            border-color: var(--accent);
+        }
+
+        .unit {
+            position: absolute;
+            right: 14px;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0 16px;
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 10px;
+                align-items: flex-start;
+            }
+
+            .card {
+                padding: 18px 16px;
+                border-radius: 14px;
+            }
+
+            .ratio-value {
+                font-size: 1.45rem;
+            }
+
+            .presets button {
+                padding: 11px 6px;
+                font-size: 0.9rem;
+            }
+
+            .input-wrap input[type="number"] {
+                padding: 12px 44px 12px 12px;
+                font-size: 1.15rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="card">
+        <h1>Kalkulator stężeń</h1>
+        <p class="subtitle">Konwencja 1:X → 1 cz. chemii + (X−1) cz. wody</p>
+
+        <!-- Suwak stężenia -->
+        <div class="ratio-header">
+            <span class="ratio-label">Stężenie</span>
+            <span class="ratio-value" id="ratioDisplay">1:10</span>
+        </div>
+        <input type="range" id="ratioSlider" min="1" max="100" value="10">
+        <div class="ratio-desc" id="ratioDesc">1 część chemii + 9 części wody (10%)</div>
+
+        <div class="presets">
+            <button type="button" data-ratio="4">1:4</button>
+            <button type="button" data-ratio="10">1:10</button>
+            <button type="button" data-ratio="15">1:15</button>
+            <button type="button" data-ratio="20">1:20</button>
+            <button type="button" data-ratio="50">1:50</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Pole 1: Pojemność pojemnika -->
+        <div class="field">
+            <label for="totalInput" class="label-total">Pojemność pojemnika (gotowy roztwór)</label>
+            <div class="input-wrap">
+                <input type="number" id="totalInput" min="0" step="any" value="500" inputmode="decimal">
+                <span class="unit">ml</span>
+            </div>
+        </div>
+
+        <div class="presets">
+            <button type="button" data-total="250">250 ml</button>
+            <button type="button" data-total="500">500 ml</button>
+            <button type="button" data-total="750">750 ml</button>
+            <button type="button" data-total="1000">1 L</button>
+        </div>
+
+        <!-- Pole 2: Chemia -->
+        <div class="field">
+            <label for="chemInput" class="label-chem">Ilość chemii (koncentrat)</label>
+            <div class="input-wrap">
+                <input type="number" id="chemInput" min="0" step="any" inputmode="decimal">
+                <span class="unit">ml</span>
+            </div>
+        </div>
+
+        <!-- Pole 3: Woda -->
+        <div class="field">
+            <label for="waterInput" class="label-water">Ilość wody</label>
+            <div class="input-wrap">
+                <input type="number" id="waterInput" min="0" step="any" inputmode="decimal">
+                <span class="unit">ml</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const ratioSlider = document.getElementById('ratioSlider');
+        const ratioDisplay = document.getElementById('ratioDisplay');
+        const ratioDesc = document.getElementById('ratioDesc');
+        const totalInput = document.getElementById('totalInput');
+        const chemInput = document.getElementById('chemInput');
+        const waterInput = document.getElementById('waterInput');
+
+        // Zapamiętujemy, które pole było ostatnio edytowane,
+        // żeby przy zmianie suwaka przeliczać od tego pola.
+        let lastEdited = 'total';
+
+        const formatNum = (val) => {
+            if (!isFinite(val) || val < 0) return '';
+            return Number(val.toFixed(1));
+        };
+
+        const updateRatioUI = () => {
+            const r = Number(ratioSlider.value);
+            ratioDisplay.textContent = `1:${r}`;
+            const waterParts = r - 1;
+            const percent = (100 / r).toFixed(r <= 10 ? 0 : 1);
+            ratioDesc.textContent = r === 1
+                ? `Czysty koncentrat (100%)`
+                : `1 część chemii + ${waterParts} ${waterParts === 1 ? 'część' : waterParts < 5 ? 'części' : 'części'} wody (${percent}%)`;
+        };
+
+        const calculate = (source = lastEdited) => {
+            const r = Number(ratioSlider.value);
+
+            if (source === 'total') {
+                const total = parseFloat(totalInput.value);
+                if (isNaN(total)) {
+                    chemInput.value = '';
+                    waterInput.value = '';
+                    return;
+                }
+                const chem = total / r;
+                const water = total - chem;
+                chemInput.value = formatNum(chem);
+                waterInput.value = formatNum(water);
+            }
+
+            else if (source === 'chem') {
+                const chem = parseFloat(chemInput.value);
+                if (isNaN(chem)) {
+                    totalInput.value = '';
+                    waterInput.value = '';
+                    return;
+                }
+                const total = chem * r;
+                const water = total - chem;
+                totalInput.value = formatNum(total);
+                waterInput.value = formatNum(water);
+            }
+
+            else if (source === 'water') {
+                const water = parseFloat(waterInput.value);
+                if (isNaN(water)) {
+                    totalInput.value = '';
+                    chemInput.value = '';
+                    return;
+                }
+                if (r === 1) {
+                    chemInput.value = '0';
+                    totalInput.value = formatNum(water);
+                    return;
+                }
+                const chem = water / (r - 1);
+                const total = water + chem;
+                chemInput.value = formatNum(chem);
+                totalInput.value = formatNum(total);
+            }
+        };
+
+        // Nasłuchiwanie zmian
+        ratioSlider.addEventListener('input', () => {
+            updateRatioUI();
+            calculate(lastEdited);
+        });
+
+        totalInput.addEventListener('input', () => {
+            lastEdited = 'total';
+            calculate('total');
+        });
+
+        chemInput.addEventListener('input', () => {
+            lastEdited = 'chem';
+            calculate('chem');
+        });
+
+        waterInput.addEventListener('input', () => {
+            lastEdited = 'water';
+            calculate('water');
+        });
+
+        // Obsługa presetów
+        document.querySelectorAll('[data-ratio]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                ratioSlider.value = btn.dataset.ratio;
+                updateRatioUI();
+                calculate(lastEdited);
+            });
+        });
+
+        document.querySelectorAll('[data-total]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                totalInput.value = btn.dataset.total;
+                lastEdited = 'total';
+                calculate('total');
+            });
+        });
+
+        // Start
+        updateRatioUI();
+        calculate('total');
+    </script>
+</body>
+
+</html>
